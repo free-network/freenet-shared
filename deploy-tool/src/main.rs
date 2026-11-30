@@ -297,27 +297,15 @@ fn fdev_publish(
     ]))
 }
 
-fn find_public_dir(root: &Path) -> io::Result<Option<PathBuf>> {
-    if !root.is_dir() {
-        return Ok(None);
-    }
-
-    for entry in fs::read_dir(root)? {
-        let entry = entry?;
-        let path = entry.path();
-
-        if path.is_dir() {
-            if path.file_name().map(|n| n == "public").unwrap_or(false) {
-                return Ok(Some(path));
-            }
-
-            if let Some(found) = find_public_dir(&path)? {
-                return Ok(Some(found));
-            }
-        }
-    }
-
-    Ok(None)
+/// The directory `dx build --release` writes a web package's files to when
+/// `CARGO_TARGET_DIR` is `target_dir`.
+fn dx_public_dir(target_dir: &Path, package: &str) -> PathBuf {
+    target_dir
+        .join("dx")
+        .join(package)
+        .join("release")
+        .join("web")
+        .join("public")
 }
 
 fn build_dx_app(
@@ -329,13 +317,22 @@ fn build_dx_app(
 
     let contract_id = fdev_get_contract_id(contract_wasm, webapp_parameters)?;
 
-    let temp_dir = env::temp_dir();
+    // A target dir of our own, per package: the shared temp dir holds other
+    // projects' build output, and picking "the first `public` directory"
+    // under it could publish one of those. It persists, so rebuilds are
+    // incremental.
+    let target_dir = env::temp_dir().join("deploy-tool-target").join(package);
+    let public_dir = dx_public_dir(&target_dir, package);
+    // Never publish a previous build's files if this one writes elsewhere.
+    if public_dir.exists() {
+        fs::remove_dir_all(&public_dir)?;
+    }
 
-    println!("temp {:?}", temp_dir);
+    println!("target {:?}", target_dir);
 
     execute(
         Command::new(cargo_bin_or_path("dx", "dioxus-cli"))
-            .env("CARGO_TARGET_DIR", &temp_dir)
+            .env("CARGO_TARGET_DIR", &target_dir)
             .args([
                 "build",
                 "--package",
@@ -346,7 +343,13 @@ fn build_dx_app(
             ]),
     )?;
 
-    let public_dir = find_public_dir(&temp_dir)?.expect("public path");
+    if !public_dir.is_dir() {
+        return Err(format!(
+            "dx build finished but {} does not exist; refusing to guess the output directory",
+            public_dir.display()
+        )
+        .into());
+    }
 
     Ok(public_dir)
 }
@@ -557,5 +560,18 @@ fn main() -> Result<(), Box<dyn Error>> {
         Commands::InitialWebDeploy {} => initial_web_deploy(),
         Commands::GetWebContractId {} => get_web_contract_id(),
         Commands::Publish {} => publish(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dx_public_dir_is_the_packages_release_web_output() {
+        assert_eq!(
+            dx_public_dir(Path::new("/t"), "river-ui"),
+            PathBuf::from("/t/dx/river-ui/release/web/public")
+        );
     }
 }
