@@ -27,6 +27,8 @@ jobs:
       run: nix develop --command cargo test --verbose
     - name: Check committed signed-shard-contract wasm
       run: signed-shard-contract/build-wasm.sh --check
+    - name: Check committed chunk-contract wasm
+      run: chunk-contract/build-wasm.sh --check
     - name: Build package
       run: nix build
     - name: Flake check

@@ -5,6 +5,7 @@ members = [
     "web-container-tool",
     "deploy-tool",
     "signed-shard-contract",
+    "chunk-contract",
 ]
 
 [workspace.package]

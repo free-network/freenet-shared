@@ -64,3 +64,32 @@ signed-shard-contract = { git = "https://github.com/free-network/freenet-shared"
 
 which provides `params`, `sign_state`, `instance_id`, `contract_key` and
 `CONTRACT_WASM`.
+
+# chunk-contract
+
+An immutable, content-addressed blob. Params are exactly 33 bytes:
+`content_hash (32 bytes, BLAKE3 of the state) ‖ kind (u8)`; `kind` is opaque
+to the contract (publisher-defined). The only valid state is the one whose
+BLAKE3 hash is `content_hash`, 1 byte to 4 MiB. An update with that same state
+is a no-op; anything else is rejected. Summary is `[1]` when the state is held
+(empty when not); the delta is empty if the other side holds it, otherwise the
+full state. See `chunk-contract/src/lib.rs`.
+
+The wasm is committed (`chunk-contract/chunk_contract.wasm`) because changing
+it moves every chunk's key. Current code hash:
+`Gbex8Wq2neZHeFv5nGdiDnvKSWvyQHimqphvEtrx2A6d`.
+
+```
+chunk-contract/build-wasm.sh          # rebuild (pinned nix toolchain), print code hash
+chunk-contract/build-wasm.sh --check  # fail if the committed wasm differs from a rebuild
+```
+
+Publishers depend on it natively:
+
+```toml
+chunk-contract = { git = "https://github.com/free-network/freenet-shared", default-features = false, features = ["publisher"] }
+```
+
+which provides `params`, `params_for`, `instance_id`, `contract_key`,
+`CONTRACT_WASM` and the constants (`CONTENT_HASH_LEN`, `PARAMS_LEN`,
+`MAX_STATE_LEN`, `SUMMARY_HELD`).

@@ -1,0 +1,28 @@
+[package]
+name = "chunk-contract"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Not the workspace version: publishers (e.g. clover-search) link this crate
+# natively next to freenet-stdlib 0.12, and two stdlib versions in one binary
+# clash on exported symbols such as `__frnt_set_id`.
+freenet-stdlib = { version = "0.12.2", features = ["contract"] }
+# Not the workspace entry: its `serde` feature would be new to the lock graph.
+blake3 = "1.5.3"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["freenet-main-contract"]
+# Exports the contract entry points; only wanted when building the wasm.
+freenet-main-contract = []
+# Native helpers for publishers: params, instance ids, the bundled wasm.
+# Depend with `default-features = false, features = ["publisher"]`.
+publisher = []
+trace = ["freenet-stdlib/trace"]
+
+[[example]]
+name = "code-hash"
+required-features = ["publisher"]
