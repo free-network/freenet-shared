@@ -18,6 +18,9 @@ fn main() {
     let status = Command::new(env::var("CARGO").unwrap_or_else(|_| "cargo".into()))
         .env("CARGO_TARGET_DIR", &nested_target_dir)
         .env_remove("CARGO_ENCODED_RUSTFLAGS")
+        // nixpkgs' cargoBuildHook exports CARGO_PROFILE_RELEASE_STRIP=false;
+        // nodes reject contracts with .debug_* sections, so force it here.
+        .env("CARGO_PROFILE_RELEASE_STRIP", "debuginfo")
         .args([
             "build",
             "--release",
