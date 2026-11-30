@@ -340,6 +340,10 @@ fn build_dx_app(
                 "--base-path",
                 format!("/v1/contract/web/{}/", contract_id).as_str(),
                 "--release",
+                // dx defaults to keeping DWARF, which makes wasm-opt abort and ship the
+                // unoptimized wasm (about twice the size) while still reporting success.
+                "--debug-symbols",
+                "false",
             ]),
     )?;
 
