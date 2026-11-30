@@ -49,7 +49,7 @@ ordered by signature, then payload. See `signed-shard-contract/src/lib.rs`.
 
 The wasm is committed (`signed-shard-contract/signed_shard_contract.wasm`)
 because changing it moves every shard's key. Current code hash:
-`3YLUY3XmarRjKX5hZkTYDcbcXUhUGbxcTiSTjKLb7zEB`.
+`8ZyomK9qgCFGavjjT45q9oCvb7NVstpQPdKWvFKvMvyv`.
 
 ```
 signed-shard-contract/build-wasm.sh          # rebuild (pinned nix toolchain), print code hash

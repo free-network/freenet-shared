@@ -184,6 +184,12 @@ impl ContractInterface for SignedShardContract {
                         reason: "signed-shard-contract has no related contracts".to_string(),
                     });
                 }
+                // UpdateData is #[non_exhaustive]; reject kinds we don't know.
+                _ => {
+                    return Err(ContractError::InvalidUpdateWithInfo {
+                        reason: "Unsupported update kind".to_string(),
+                    });
+                }
             }
         }
 

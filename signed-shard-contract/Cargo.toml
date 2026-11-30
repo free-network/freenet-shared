@@ -4,7 +4,10 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-freenet-stdlib = { workspace = true, features = ["contract"] }
+# Not the workspace version: publishers (e.g. clover-search) link this crate
+# natively next to freenet-stdlib 0.12, and two stdlib versions in one binary
+# clash on exported symbols such as `__frnt_set_id`.
+freenet-stdlib = { version = "0.12.2", features = ["contract"] }
 ed25519-dalek = { workspace = true }
 
 [lib]
