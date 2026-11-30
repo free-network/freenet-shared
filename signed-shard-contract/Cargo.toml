@@ -1,0 +1,24 @@
+[package]
+name = "signed-shard-contract"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+freenet-stdlib = { workspace = true, features = ["contract"] }
+ed25519-dalek = { workspace = true }
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["freenet-main-contract"]
+# Exports the contract entry points; only wanted when building the wasm.
+freenet-main-contract = []
+# Native helpers for publishers: signing states, params, instance ids.
+# Depend with `default-features = false, features = ["publisher"]`.
+publisher = []
+trace = ["freenet-stdlib/trace"]
+
+[[example]]
+name = "code-hash"
+required-features = ["publisher"]
